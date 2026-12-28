@@ -1,16 +1,25 @@
 package dev.steadylight
 
 import android.app.PendingIntent
-import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.os.Build
 import android.provider.Settings
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
 class AdaptiveTile : TileService() {
-    override fun onStartListening() = show()
+    // Keeps the tile right while the panel is open, where the brightness slider that turns this off
+    // also is. SharedPreferences holds listeners weakly, so this must stay a field.
+    private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> show() }
+
+    override fun onStartListening() {
+        Prefs(this).store.registerOnSharedPreferenceChangeListener(prefsListener)
+        show()
+    }
+
+    override fun onStopListening() =
+        Prefs(this).store.unregisterOnSharedPreferenceChangeListener(prefsListener)
 
     override fun onClick() {
         if (Prefs(this).enabled) {
@@ -42,10 +51,5 @@ class AdaptiveTile : TileService() {
         } else {
             startActivityAndCollapse(intent)
         }
-    }
-
-    companion object {
-        fun refresh(context: Context) =
-            requestListeningState(context, ComponentName(context, AdaptiveTile::class.java))
     }
 }

@@ -109,7 +109,6 @@ class BrightnessService : Service(), SensorEventListener {
         prefs.store.registerOnSharedPreferenceChangeListener(prefsListener)
         registerReceiver(screenReceiver, IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) })
         if (getSystemService(PowerManager::class.java).isInteractive) startSensing()
-        AdaptiveTile.refresh(this)
     }
 
     private fun startSensing() {
@@ -185,7 +184,6 @@ class BrightnessService : Service(), SensorEventListener {
         end()
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
-        AdaptiveTile.refresh(this)
     }
 
     private fun end() {
@@ -234,7 +232,6 @@ class BrightnessService : Service(), SensorEventListener {
         fun turnOff(context: Context) {
             Prefs(context).enabled = false
             context.stopService(Intent(context, BrightnessService::class.java))
-            AdaptiveTile.refresh(context)
         }
     }
 }
